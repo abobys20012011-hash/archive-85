@@ -155,3 +155,8 @@ dialog{width:min(94vw,1100px);background:#061510;color:white;border:1px solid #9
 .message52 textarea::placeholder{color:#819b92}
 .message52 .out52{margin-top:auto;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-end;background:#173c31;padding:14px;font-size:16px;max-width:90%;line-height:1.55}
 .fail52{border-left:2px solid #fb967b;background:#2c201e;color:#ffc2ac;line-height:1.6;padding:14px;white-space:pre-line}
+
+.localView{padding:10px;font-size:14px;color:#8da99e}
+.noteArea{position:relative;display:flex;flex:1;min-height:0}
+.noteEcho{position:absolute;inset:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;pointer-events:none;user-select:none;box-sizing:border-box}
+.noteEcho span{color:var(--g)}

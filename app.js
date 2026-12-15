@@ -485,6 +485,20 @@ function history45(panel,w,part){
   toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Просмотр '+(j+1)+' · '+time);
   row.append(toggle,msg);list.append(row)
  });
+ if(state.finished56){
+  // The six required comments stay separate from the post-credits history.
+  list.append(el('div','localView','07   /   Локальный просмотр · вы'));
+  const row=el('div'),msg=el('div','view45','Пользователь: USR-0151\\nДата: 21.12.2026\\nВремя: 21:51\\n\\nя тоже научился пользоваться его компьютером');
+  msg.hidden=true;
+  const toggle=btn('08   /   21.12.2026 21:51',()=>{
+   msg.hidden=!msg.hidden;
+   toggle.setAttribute('aria-expanded',String(!msg.hidden));
+   if(!msg.hidden)row.scrollIntoView({block:'nearest'})
+  },'box');
+  toggle.setAttribute('aria-label','Просмотр 8 · 21.12.2026 21:51');
+  toggle.setAttribute('aria-expanded','false');
+  row.append(toggle,msg);list.append(row)
+ }
  refresh()
 }
 function scheduleQuestion(){
@@ -1170,7 +1184,39 @@ function openNotes(){
  const warn=()=>{status.textContent='Не удалось сохранить. Скопируй текст до закрытия окна.'};
  try{field.value=localStorage.getItem(key)||'';status.textContent='Автосохранение в этом браузере'}catch{warn()}
  field.oninput=()=>{try{localStorage.setItem(key,field.value);status.textContent='Сохранено в этом браузере'}catch{warn()}};
- w.body.append(field,status);field.focus()
+ const pad=el('div','noteArea'),echo=el('div','notePad noteEcho');
+ echo.hidden=true;echo.setAttribute('aria-hidden','true');
+ pad.append(field,echo);w.body.append(pad,status);field.focus();
+ // Never write the apparition to the editable field or localStorage.
+ let idle,typing;
+ const events=['keydown','beforeinput','input','compositionstart','pointerdown','wheel'];
+ function visible(){return !w.hidden&&!document.hidden&&active===w&&w.isConnected}
+ function reset(){
+  clearTimeout(idle);clearTimeout(typing);echo.hidden=true;echo.textContent='';
+  if(visible())idle=setTimeout(whisper,151000)
+ }
+ function whisper(){
+  if(!visible())return;
+  const words='вы еще здесь?';
+  let i=0;
+  echo.textContent=field.value+(field.value&&!field.value.endsWith('\\n')?'\\n':'');
+  const line=el('span');echo.append(line);echo.hidden=false;
+  function type(){
+   line.textContent=words.slice(0,++i);echo.scrollTop=echo.scrollHeight;
+   if(i<words.length)typing=setTimeout(type,190)
+  }
+  type()
+ }
+ const observer=new MutationObserver(reset);
+ observer.observe(w,{attributes:true,attributeFilter:['hidden','class']});
+ for(const event of events)document.addEventListener(event,reset,true);
+ document.addEventListener('visibilitychange',reset);
+ w.clean=()=>{
+  observer.disconnect();clearTimeout(idle);clearTimeout(typing);
+  for(const event of events)document.removeEventListener(event,reset,true);
+  document.removeEventListener('visibilitychange',reset)
+ };
+ reset()
 }
 function help(){let w=win('manual','Справка',525,410);w.body.append(el('div','scroll read',`В «Моих файлах» четыре папки. Начните с Lost Media, затем откройте 1. Вторая часть начинается с 83_RECOVERY в папке 2. В папке 3 начните с прочитайте.txt.
 
@@ -1185,6 +1231,21 @@ function terminal(){
  print('СИСТЕМА 85\nВведите help для просмотра доступных команд.\n');form.append('C:>',cmd);log.append(out,form);w.body.append(log);cmd.focus();log.onclick=()=>cmd.focus();
  let history=[],idx=0;cmd.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();idx=Math.min(history.length,Math.max(0,idx+(e.key=='ArrowUp'?-1:1)));cmd.value=history[idx]||''}};
  form.onsubmit=async e=>{e.preventDefault();let line=cmd.value.trim();cmd.value='';history.push(line);idx=history.length;print('> '+line);let [c,...args]=line.toLowerCase().split(/\s+/),a=args.join(' '),i=here,d=dirs[i],f=d?.files.find(x=>x.n.toLowerCase()==a);
+ if(!a&&(c==='67'||c==='otchim151'||c==='отчим151')){
+  cmd.disabled=true;
+  try{
+   if(c==='67'){
+    print('ПОИСК ЗАПИСИ...\\nREC-006 — ОБНАРУЖЕНА\\nREC-007 — ОБНАРУЖЕНА\\n\\n67 — ЭТО НЕ СМЕШНО.');
+    await delay(3500);
+    if(w.isConnected)print('\\n83 БЫ ПОСМЕЯЛСЯ.')
+   }else{
+    print('ПРОВЕРКА ПОЛНОМОЧИЙ...');
+    await delay(900);
+    if(w.isConnected)print('\\nАДМИНИСТРАТОР: НЕТ\\nСОЗДАТЕЛЬ: НЕТ\\n\\nСТАТУС: ВЫШЕ СОЗДАТЕЛЯ\\n\\nДОСТУП ЗАПРЕЩЁН.')
+   }
+  }finally{cmd.disabled=false;if(w.isConnected&&active===w&&!w.hidden)cmd.focus()}
+  return
+ }
  if(!d)return;
  if(i===0&&missing&&!['help','exit','cls','time','restore'].includes(c))return print('83_RECOVERY не найдена');
  switch(c){
